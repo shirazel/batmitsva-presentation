@@ -156,6 +156,18 @@ a.chip:hover{background:var(--deep);color:#fff}
 .say .fill{width:300px}
 .field{line-height:1.42}
 .fill{padding:0 4px;line-height:1.25}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.fields .field{margin:0}
+.fields .field:has(.hint),.fields .field:only-child,.fields .field:last-child:nth-child(odd){grid-column:1/-1}
+.flab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fill.box{display:block;width:100%;max-width:none;margin:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 16px;font-size:24px;line-height:1.3}
+.fill.box::placeholder{color:var(--soft);font-weight:400}
+.fill.box:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 3px var(--tone)}
+.fields .hint{display:block;font-size:19px;margin-top:4px}
+.onlyf .ptext{display:none}
+.onlyf .fields{border-bottom:0;margin-bottom:6px}
+.phid{font-size:21px;font-weight:300;color:var(--soft);margin:4px 0 0}
+.phid{display:none}.onlyf .phid{display:block}
 .shot.has{cursor:zoom-in}
 .shot.has::after{content:"⤢ הגדלה";position:absolute;bottom:10px;left:10px;font:500 15px Heebo,sans-serif;color:var(--deep);background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:20px;padding:3px 12px;opacity:.75;pointer-events:none}
 #zoom{position:fixed;inset:0;z-index:200;background:rgba(30,24,22,.86);display:none;align-items:center;justify-content:center;cursor:zoom-out}
@@ -467,7 +479,7 @@ a.chip:hover{background:var(--deep);color:#fff}
   <div class="work">
     <div class="pcol">
       <div class="head" style="margin-bottom:18px"><div><p class="eyebrow">שלב 6 · הכירו אותי</p><h2>הפרומפט לפוסטר ״הכירו אותי״</h2></div></div>
-      <div class="prompt rise">
+      <div class="prompt rise onlyf">
         <div class="ptop"><p class="ptag">פרומפט</p><button class="copy">העתקה</button></div>
         <div class="fields">
           <p class="field">השם שלי: ______</p>
@@ -475,9 +487,10 @@ a.chip:hover{background:var(--deep);color:#fff}
           <p class="field">התחביב שלי: ______</p>
           <p class="field">האוכל האהוב עליי: ______</p>
           <p class="field">מקום שאני חולמת לבקר בו: ______</p>
-          <p class="field">משהו שאני גאה בו: ______</p>
+          <p class="field">משהו מפתיע עליי: ______</p>
           <p class="field">משפט שמלווה אותי: ______</p>
         </div>
+        <p class="phid">ממלאות את השדות ולוחצות ״העתקה״. הפרומפט המלא כבר בפנים.</p>
         <p class="ptext">צור פוסטר אינפוגרפיקה מאויר בסגנון יומן סקיצות. הכותרת: השם שלי ו״נכנסת למצוות״, עם הלוגו שיצרנו.</p>
         <p class="ptext">לא טבלה ולא טופס: פתקים מפוזרים, ולכל תשובה איור קטן שמספר אותה. המשפט שמלווה אותי כציטוט גדול.</p>
         <p class="ptext">אם צירפתי תמונה: דיוקן מאויר שלי ו-3 דמויות קטנות שלי בפינות, דומות לתמונה.</p>
@@ -556,7 +569,12 @@ const mem = {
 };
 document.querySelectorAll('.field, .say').forEach(el => {
   const key = el.classList.contains('say') ? 'השם המדויק' : el.textContent.split(':')[0].trim();
-  el.innerHTML = el.innerHTML.replace('______', `<input class="fill" type="text" placeholder="כתבי כאן" data-key="${key}">`);
+  if (el.classList.contains('say')) {
+    el.innerHTML = el.innerHTML.replace('______', `<input class="fill" type="text" placeholder="כתבי כאן" data-key="${key}">`);
+  } else {
+    // תיבה שבתוכה כתוב מה למלא; הכותרת נשארת מוסתרת כדי שתיכנס להעתקה
+    el.innerHTML = el.innerHTML.replace(/^([^_]*?)\s*______/, (m, lab) => `<span class="flab">${lab} </span><input class="fill box" type="text" placeholder="${key}" aria-label="${key}" data-key="${key}">`);
+  }
 });
 const fills = [...document.querySelectorAll('.fill')];
 fills.forEach(inp => {
